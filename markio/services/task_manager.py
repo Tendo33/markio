@@ -446,7 +446,7 @@ class AsyncTaskManager(BaseTaskManager):
                     elapsed_ms,
                     request.filename,
                 )
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:  # A failing parser fails its task, not the worker.
                 logger.exception(f"Task {task_id} failed: {exc}")
                 await self._handle_failure(task_id, str(exc))
             finally:
@@ -595,7 +595,7 @@ class AsyncTaskManager(BaseTaskManager):
         try:
             with open(path, "r", encoding="utf-8") as source:
                 payload = json.load(source)
-        except Exception as exc:  # noqa: BLE001
+        except (OSError, ValueError) as exc:  # ValueError covers JSONDecodeError
             logger.warning(f"Failed to load task state file: {exc}")
             return
 
@@ -614,15 +614,15 @@ class AsyncTaskManager(BaseTaskManager):
 
         self._pending_items.clear()
         for task_id, raw_pending in payload.get("pending", {}).items():
-            record = self._records.get(task_id)
-            if record is None:
+            pending_record = self._records.get(task_id)
+            if pending_record is None:
                 continue
-            if record.status in {TaskStatus.completed, TaskStatus.failed, TaskStatus.canceled}:
+            if pending_record.status in {TaskStatus.completed, TaskStatus.failed, TaskStatus.canceled}:
                 continue
             if task_id not in self._requests:
                 continue
 
-            record.status = TaskStatus.pending
+            pending_record.status = TaskStatus.pending
             self._pending_items[task_id] = QueueItem(
                 task_id=raw_pending.get("task_id", task_id),
                 cache_key=raw_pending.get("cache_key"),

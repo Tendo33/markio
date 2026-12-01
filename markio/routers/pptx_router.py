@@ -1,14 +1,7 @@
-"""
-PPTX Router Module
+"""PPTX upload endpoint: ``POST /parse_pptx_file``.
 
-This module provides FastAPI endpoints for parsing and converting PPTX files to Markdown format.
-It handles file uploads, validation, and processing of PPTX content using the Docling library.
-
-The main functionality includes:
-- PPTX file upload and validation
-- Conversion of PPTX to Markdown format
-- Optional image extraction and content saving
-- Temporary file management and cleanup
+Validates the upload, converts it with Docling, and returns Markdown. Parsed
+content is written to disk only when ``save_parsed_content`` is set.
 """
 
 from time import perf_counter

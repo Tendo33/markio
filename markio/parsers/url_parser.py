@@ -8,7 +8,7 @@ from tempfile import gettempdir, mkdtemp
 from urllib.parse import urljoin, urlparse
 
 import aiohttp
-from aiohttp.abc import AbstractResolver
+from aiohttp.abc import AbstractResolver, ResolveResult
 
 from markio.settings import settings
 from markio.utils.file_utils import (
@@ -20,6 +20,8 @@ from markio.utils.file_utils import (
     slugify_path_component,
 )
 from markio.utils.logger_config import get_logger
+
+_IPAddress = ipaddress.IPv4Address | ipaddress.IPv6Address
 
 logger = get_logger(__name__)
 
@@ -43,7 +45,7 @@ class _PinnedResolver(AbstractResolver):
     def __init__(self) -> None:
         self._pinned_hosts: dict[str, tuple[str, ...]] = {}
 
-    def pin(self, hostname: str, ips: set[ipaddress._BaseAddress]) -> None:
+    def pin(self, hostname: str, ips: set[_IPAddress]) -> None:
         normalized = hostname.strip().lower().rstrip(".")
         self._pinned_hosts[normalized] = tuple(
             sorted(ip.compressed for ip in ips)
@@ -54,12 +56,12 @@ class _PinnedResolver(AbstractResolver):
         host: str,
         port: int = 0,
         family: int = socket.AF_UNSPEC,
-    ) -> list[dict[str, object]]:
+    ) -> list[ResolveResult]:
         normalized = host.strip().lower().rstrip(".")
         if normalized not in self._pinned_hosts:
             raise OSError(f"Host {host} was not pinned for connection")
 
-        results: list[dict[str, object]] = []
+        results: list[ResolveResult] = []
         for raw_ip in self._pinned_hosts[normalized]:
             ip = ipaddress.ip_address(raw_ip)
             results.append(
@@ -113,7 +115,7 @@ def _validate_url_format(url: str) -> None:
         raise URLSecurityError("URL with embedded credentials is not allowed")
 
 
-def _is_blocked_ip_address(ip: ipaddress._BaseAddress) -> bool:
+def _is_blocked_ip_address(ip: _IPAddress) -> bool:
     # Unwrap IPv4-mapped IPv6 (::ffff:a.b.c.d) so older Pythons classify it correctly.
     mapped = getattr(ip, "ipv4_mapped", None)
     if mapped is not None:
@@ -129,7 +131,7 @@ def _is_blocked_ip_address(ip: ipaddress._BaseAddress) -> bool:
     )
 
 
-async def _resolve_hostname_ips(hostname: str) -> set[ipaddress._BaseAddress]:
+async def _resolve_hostname_ips(hostname: str) -> set[_IPAddress]:
     loop = asyncio.get_running_loop()
     try:
         addr_infos = await loop.getaddrinfo(
@@ -141,7 +143,7 @@ async def _resolve_hostname_ips(hostname: str) -> set[ipaddress._BaseAddress]:
     except socket.gaierror as exc:
         raise URLFetchError("Failed to resolve URL host") from exc
 
-    resolved: set[ipaddress._BaseAddress] = set()
+    resolved: set[_IPAddress] = set()
     for family, _, _, _, socket_addr in addr_infos:
         if family == socket.AF_INET:
             raw_ip = socket_addr[0]
@@ -165,7 +167,7 @@ async def _validate_target_host(
     block_private_networks: bool,
     allowed_domains: set[str],
     resolve_for_connection: bool = False,
-) -> set[ipaddress._BaseAddress]:
+) -> set[_IPAddress]:
     parsed = urlparse(target_url)
     hostname = (parsed.hostname or "").strip().lower().rstrip(".")
     if not hostname:
@@ -174,7 +176,7 @@ async def _validate_target_host(
     if not _is_domain_allowed(hostname, allowed_domains):
         raise URLSecurityError("URL host is not in allowed domains")
 
-    candidate_ips: set[ipaddress._BaseAddress] = set()
+    candidate_ips: set[_IPAddress] = set()
 
     try:
         candidate_ips = {ipaddress.ip_address(hostname)}

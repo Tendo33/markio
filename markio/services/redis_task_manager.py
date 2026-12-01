@@ -261,7 +261,7 @@ class RedisTaskManager(BaseTaskManager):
                     logger.info(
                         f"Task {task.task_id} completed in {elapsed_ms} ms (filename={request.filename})"
                     )
-                except Exception as exc:  # noqa: BLE001
+                except Exception as exc:  # A failing parser fails its task, not the worker.
                     logger.exception(f"Task {task.task_id} failed: {exc}")
                     await self._handle_failure(task.task_id, str(exc), request)
         except asyncio.CancelledError:

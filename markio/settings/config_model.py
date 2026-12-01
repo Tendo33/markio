@@ -339,10 +339,8 @@ class ApplicationConfig(BaseModel):
         alias="AUTH_JWT_ALGORITHM",
     )
 
+    # Env-file loading is configured on `Settings` (pydantic-settings).
     model_config = ConfigDict(
-        env_file=".env",
-        env_file_encoding="utf-8",
-        case_sensitive=False,
         populate_by_name=True,
         extra="ignore",
     )

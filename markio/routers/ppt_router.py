@@ -1,14 +1,8 @@
-"""
-PPT Router Module
+"""PPT upload endpoint: ``POST /parse_ppt_file``.
 
-This module provides FastAPI endpoints for parsing and converting PPT files to Markdown format.
-It handles file uploads, validation, and processing of PPT content using the Docling library.
-
-The main functionality includes:
-- PPT file upload and validation
-- Conversion of PPT to Markdown format
-- Optional image extraction and content saving
-- Temporary file management and cleanup
+Validates the upload, converts it to PPTX with LibreOffice, then with Docling,
+and returns Markdown. Parsed content is written to disk only when
+``save_parsed_content`` is set.
 """
 
 from time import perf_counter

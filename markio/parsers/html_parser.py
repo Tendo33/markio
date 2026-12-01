@@ -50,8 +50,7 @@ async def html_parse_main(
     file_name = file_path.stem
 
     if save_parsed_content:
-        output_dir = Path(output_dir)
-        save_parsed_dir = output_dir / file_name
+        save_parsed_dir = Path(output_dir) / file_name
         save_parsed_dir.mkdir(parents=True, exist_ok=True)
         output_path = save_parsed_dir / f"{file_name}.md"
 

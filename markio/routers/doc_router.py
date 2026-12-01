@@ -1,14 +1,8 @@
-"""
-DOC Router Module
+"""DOC upload endpoint: ``POST /parse_doc_file``.
 
-This module provides FastAPI endpoints for parsing and converting DOC files to Markdown format.
-It handles file uploads, validation, and processing of DOC content using the Docling library.
-
-The main functionality includes:
-- DOC file upload and validation
-- Conversion of DOC to Markdown format
-- Optional image extraction and content saving
-- Temporary file management and cleanup
+Validates the upload, converts it to DOCX with LibreOffice, then with Docling,
+and returns Markdown. Parsed content is written to disk only when
+``save_parsed_content`` is set.
 """
 
 from time import perf_counter

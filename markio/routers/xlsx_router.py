@@ -1,14 +1,7 @@
-"""
-XLSX Router Module
+"""XLSX upload endpoint: ``POST /parse_xlsx_file``.
 
-This module provides FastAPI endpoints for parsing and converting XLSX files to Markdown format.
-It handles file uploads, validation, and processing of XLSX content using the Docling library.
-
-The main functionality includes:
-- XLSX file upload and validation
-- Conversion of XLSX to Markdown format
-- Optional image extraction and content saving
-- Temporary file management and cleanup
+Validates the upload, converts it with Docling, and returns Markdown. Parsed
+content is written to disk only when ``save_parsed_content`` is set.
 """
 
 from time import perf_counter

@@ -78,21 +78,44 @@ dev = [
     "black>=23.0.0",
     "ruff>=0.1.0",
     "mypy>=1.0.0",
+    "types-requests>=2.33.0.20261030",
+    "types-aiofiles>=25.1.0.20261107",
 ]
+
+[tool.ruff]
+extend-exclude = ["frontend", "markio/webapp"]
+
+[tool.ruff.lint]
+extend-select = [
+    "PGH003",  # blanket `type: ignore`
+    "PGH004",  # blanket `noqa`
+    "TD005",   # TODO without a description
+    "FIX001",  # FIXME
+    "FIX003",  # XXX
+    "FIX004",  # HACK
+    "ERA001",  # commented-out code
+    "RUF100",  # unused `noqa`
+    "BLE",     # blind `except Exception`
+]
+
+[tool.ruff.lint.per-file-ignores]
+# BLE001 ratchet: these files predate the rule. Narrow each `except Exception`
+# to the errors it handles, then delete the file from this list.
+"markio/parsers/fasta_parser.py" = ["BLE001"]
+"markio/parsers/genbank_parser.py" = ["BLE001"]
+"markio/parsers/image_parser.py" = ["BLE001"]
+"markio/utils/file_utils.py" = ["BLE001"]
+"markio/utils/model_manager.py" = ["BLE001"]
+"markio/utils/redis_utils.py" = ["BLE001"]
+"markio/web/gradio_frontend.py" = ["BLE001"]
+"tests/run_concurrent_tests.py" = ["BLE001"]
+"tests/run_tests.py" = ["BLE001"]
+"tests/test_concurrent.py" = ["BLE001"]
+"tests/test_redis.py" = ["BLE001"]
 
 [tool.mypy]
 python_version = "3.11"
 ignore_missing_imports = true
-follow_imports = "skip"
-no_site_packages = true
 implicit_optional = true
-disable_error_code = [
-    "arg-type",
-    "assignment",
-    "attr-defined",
-    "import-untyped",
-    "operator",
-    "union-attr",
-    "var-annotated",
-]
+warn_unused_ignores = true
 exclude = ["^tests/"]

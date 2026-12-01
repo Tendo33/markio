@@ -20,7 +20,11 @@ from markio.services.task_serialization import (
     submit_task_request_to_dict,
     task_record_from_dict,
 )
-from markio.services.task_time import calculate_duration_ms, parse_task_datetime, utc_now
+from markio.services.task_time import (
+    calculate_duration_ms,
+    parse_task_datetime,
+    utc_now,
+)
 from markio.services.task_transitions import (
     cancel_transition,
     completion_transition,
@@ -28,7 +32,7 @@ from markio.services.task_transitions import (
     retry_transition,
     transition_to_storage_fields,
 )
-from markio.utils.redis_utils import redis_manager
+from markio.utils.redis_utils import awaited, redis_manager
 
 
 class RedisTaskStore:
@@ -55,17 +59,17 @@ class RedisTaskStore:
     ) -> None:
         redis = self._ensure_redis()
         now = updated_at or datetime.now(timezone.utc)
-        await redis.hset(
+        await awaited(redis.hset(
             self._queue_state_key(),
             mapping={
                 "paused": self._bool_value(paused),
                 "updated_at": now.isoformat(),
             },
-        )
+        ))
 
     async def get_queue_paused(self) -> bool:
         redis = self._ensure_redis()
-        payload = await redis.hgetall(self._queue_state_key())
+        payload = await awaited(redis.hgetall(self._queue_state_key()))
         if not payload:
             return False
         decoded = self._decode_mapping(payload)
@@ -104,7 +108,7 @@ class RedisTaskStore:
             processing_duration_ms=0 if status == TaskStatus.completed else None,
         )
 
-        await redis.hset(self._task_key(task_id), mapping=payload)
+        await awaited(redis.hset(self._task_key(task_id), mapping=payload))
 
         created_score = self._to_epoch(now)
         await redis.zadd(self._task_created_key(), {task_id: created_score})
@@ -117,7 +121,10 @@ class RedisTaskStore:
         elif status == TaskStatus.completed and result is not None:
             await redis.set(result_key, result)
 
-        return await self.get_task(task_id, owner_id=owner_id)  # type: ignore[return-value]
+        record = await self.get_task(task_id, owner_id=owner_id)
+        if record is None:
+            raise RuntimeError(f"Task {task_id} was not readable right after it was written")
+        return record
 
     async def claim_next_task(self) -> Optional[TaskRecord]:
         redis = self._ensure_redis()
@@ -139,7 +146,7 @@ class RedisTaskStore:
         redis = self._ensure_redis()
         now = utc_now()
         task_key = self._task_key(task_id)
-        payload = await redis.hgetall(task_key)
+        payload = await awaited(redis.hgetall(task_key))
         if not payload:
             return
 
@@ -151,10 +158,10 @@ class RedisTaskStore:
             completed_at=now,
             result=result,
         )
-        await redis.hset(
+        await awaited(redis.hset(
             task_key,
             mapping=transition_to_storage_fields(transition),
-        )
+        ))
         await redis.set(self._result_key(task_id), result)
         await self._move_status(task_id, payload, TaskStatus.completed, created_score)
         await redis.zrem(self._queue_processing_key(), task_id)
@@ -163,7 +170,7 @@ class RedisTaskStore:
         redis = self._ensure_redis()
         now = utc_now()
         task_key = self._task_key(task_id)
-        payload = await redis.hgetall(task_key)
+        payload = await awaited(redis.hgetall(task_key))
         if not payload:
             return
 
@@ -175,10 +182,10 @@ class RedisTaskStore:
             completed_at=now,
             message=message,
         )
-        await redis.hset(
+        await awaited(redis.hset(
             task_key,
             mapping=transition_to_storage_fields(transition),
-        )
+        ))
         await redis.delete(self._result_key(task_id))
         await self._move_status(task_id, payload, TaskStatus.failed, created_score)
         await redis.zrem(self._queue_processing_key(), task_id)
@@ -191,7 +198,7 @@ class RedisTaskStore:
     ) -> bool:
         redis = self._ensure_redis()
         task_key = self._task_key(task_id)
-        payload = await redis.hgetall(task_key)
+        payload = await awaited(redis.hgetall(task_key))
         if not payload:
             return False
 
@@ -218,10 +225,10 @@ class RedisTaskStore:
             error_message=error_message,
         )
         created_score = self._created_score_from_payload(payload)
-        await redis.hset(
+        await awaited(redis.hset(
             task_key,
             mapping=transition_to_storage_fields(transition),
-        )
+        ))
         await redis.delete(self._result_key(task_id))
         await self._move_status(task_id, payload, TaskStatus.pending, created_score)
         priority = int(payload.get("priority", "0"))
@@ -232,7 +239,7 @@ class RedisTaskStore:
         redis = self._ensure_redis()
         now = utc_now()
         task_key = self._task_key(task_id)
-        payload = await redis.hgetall(task_key)
+        payload = await awaited(redis.hgetall(task_key))
         if not payload:
             return False
 
@@ -259,10 +266,10 @@ class RedisTaskStore:
             current_retry_count=int(payload.get("retry_count", "0")),
             completed_at=now,
         )
-        await redis.hset(
+        await awaited(redis.hset(
             task_key,
             mapping=transition_to_storage_fields(transition),
-        )
+        ))
         await redis.zrem(self._queue_pending_key(), task_id)
         await self._move_status(task_id, payload, TaskStatus.canceled, created_score)
         return True
@@ -270,7 +277,7 @@ class RedisTaskStore:
     async def delete_task(self, task_id: str, owner_id: str | None = None) -> bool:
         """Remove a finished task and its result from every index."""
         redis = self._ensure_redis()
-        payload = await redis.hgetall(self._task_key(task_id))
+        payload = await awaited(redis.hgetall(self._task_key(task_id)))
         if not payload:
             return False
         payload = self._decode_mapping(payload)
@@ -366,7 +373,7 @@ class RedisTaskStore:
         include_result: bool = True,
     ) -> Optional[TaskRecord]:
         redis = self._ensure_redis()
-        payload = await redis.hgetall(self._task_key(task_id))
+        payload = await awaited(redis.hgetall(self._task_key(task_id)))
         if not payload:
             return None
         payload = self._decode_mapping(payload)
@@ -485,7 +492,7 @@ class RedisTaskStore:
                 await self._sync_owner_indexes_from_task(task_id)
                 continue
 
-            payload = await redis.hgetall(self._task_key(task_id))
+            payload = await awaited(redis.hgetall(self._task_key(task_id)))
             if not payload:
                 await redis.zrem(self._queue_processing_key(), task_id)
                 await redis.zrem(
@@ -510,10 +517,10 @@ class RedisTaskStore:
                     current_retry_count=retry_count,
                     error_message="Processing timeout",
                 )
-                await redis.hset(
+                await awaited(redis.hset(
                     self._task_key(task_id),
                     mapping=transition_to_storage_fields(transition),
-                )
+                ))
                 await redis.zrem(self._queue_processing_key(), task_id)
                 await redis.zrem(
                     self._task_status_key(TaskStatus.processing),
@@ -533,10 +540,10 @@ class RedisTaskStore:
                     completed_at=now,
                     message="Processing timeout",
                 )
-                await redis.hset(
+                await awaited(redis.hset(
                     self._task_key(task_id),
                     mapping=transition_to_storage_fields(transition),
-                )
+                ))
                 await redis.delete(self._result_key(task_id))
                 await redis.zrem(self._queue_processing_key(), task_id)
                 await redis.zrem(
@@ -707,7 +714,7 @@ class RedisTaskStore:
 
     async def _get_payload(self, task_id: str) -> Optional[dict[str, str]]:
         redis = self._ensure_redis()
-        payload = await redis.hgetall(self._task_key(task_id))
+        payload = await awaited(redis.hgetall(self._task_key(task_id)))
         if not payload:
             return None
         return self._decode_mapping(payload)
@@ -726,7 +733,7 @@ class RedisTaskStore:
         else:
             payloads_raw = []
             for task_id in task_ids:
-                payloads_raw.append(await redis.hgetall(self._task_key(task_id)))
+                payloads_raw.append(await awaited(redis.hgetall(self._task_key(task_id))))
 
         payloads: dict[str, dict[str, str]] = {}
         for task_id, payload in zip(task_ids, payloads_raw, strict=False):
@@ -782,7 +789,7 @@ class RedisTaskStore:
         if self._claim_sha is None:
             self._claim_sha = await redis.script_load(self._claim_script())
         try:
-            result = await redis.evalsha(
+            result = await awaited(redis.evalsha(
                 self._claim_sha,
                 4,
                 self._queue_pending_key(),
@@ -792,10 +799,10 @@ class RedisTaskStore:
                 self._task_key_prefix(),
                 now_iso,
                 str(now_epoch),
-            )
+            ))
         except NoScriptError:
             self._claim_sha = await redis.script_load(self._claim_script())
-            result = await redis.evalsha(
+            result = await awaited(redis.evalsha(
                 self._claim_sha,
                 4,
                 self._queue_pending_key(),
@@ -805,7 +812,7 @@ class RedisTaskStore:
                 self._task_key_prefix(),
                 now_iso,
                 str(now_epoch),
-            )
+            ))
         if not result:
             return None
         if isinstance(result, (list, tuple)):
@@ -824,7 +831,7 @@ class RedisTaskStore:
         if self._cancel_sha is None:
             self._cancel_sha = await redis.script_load(self._cancel_script())
         try:
-            result = await redis.evalsha(
+            result = await awaited(redis.evalsha(
                 self._cancel_sha,
                 4,
                 self._task_key(task_id),
@@ -835,10 +842,10 @@ class RedisTaskStore:
                 now_iso,
                 owner_id or "",
                 str(created_score),
-            )
+            ))
         except NoScriptError:
             self._cancel_sha = await redis.script_load(self._cancel_script())
-            result = await redis.evalsha(
+            result = await awaited(redis.evalsha(
                 self._cancel_sha,
                 4,
                 self._task_key(task_id),
@@ -849,7 +856,7 @@ class RedisTaskStore:
                 now_iso,
                 owner_id or "",
                 str(created_score),
-            )
+            ))
         return bool(result == 1)
 
     async def _retry_with_lua(
@@ -864,7 +871,7 @@ class RedisTaskStore:
         if self._retry_sha is None:
             self._retry_sha = await redis.script_load(self._retry_script())
         try:
-            result = await redis.evalsha(
+            result = await awaited(redis.evalsha(
                 self._retry_sha,
                 8,
                 self._task_key(task_id),
@@ -879,10 +886,10 @@ class RedisTaskStore:
                 owner_id or "",
                 error_message or "",
                 str(created_score),
-            )
+            ))
         except NoScriptError:
             self._retry_sha = await redis.script_load(self._retry_script())
-            result = await redis.evalsha(
+            result = await awaited(redis.evalsha(
                 self._retry_sha,
                 8,
                 self._task_key(task_id),
@@ -897,7 +904,7 @@ class RedisTaskStore:
                 owner_id or "",
                 error_message or "",
                 str(created_score),
-            )
+            ))
         return bool(result == 1)
 
     async def _requeue_timeout_with_lua(
@@ -910,7 +917,7 @@ class RedisTaskStore:
     ) -> None:
         redis = self._ensure_redis()
         task_key = self._task_key(task_id)
-        payload = await redis.hgetall(task_key)
+        payload = await awaited(redis.hgetall(task_key))
         if not payload:
             await redis.zrem(self._queue_processing_key(), task_id)
             await redis.zrem(self._task_status_key(TaskStatus.processing), task_id)
@@ -923,7 +930,7 @@ class RedisTaskStore:
                 self._timeout_requeue_script()
             )
         try:
-            await redis.evalsha(
+            await awaited(redis.evalsha(
                 self._timeout_requeue_sha,
                 8,
                 task_key,
@@ -939,12 +946,12 @@ class RedisTaskStore:
                 str(cutoff_epoch),
                 str(max_auto_retries),
                 str(created_score),
-            )
+            ))
         except NoScriptError:
             self._timeout_requeue_sha = await redis.script_load(
                 self._timeout_requeue_script()
             )
-            await redis.evalsha(
+            await awaited(redis.evalsha(
                 self._timeout_requeue_sha,
                 8,
                 task_key,
@@ -960,7 +967,7 @@ class RedisTaskStore:
                 str(cutoff_epoch),
                 str(max_auto_retries),
                 str(created_score),
-            )
+            ))
 
     async def _claim_fallback(self, redis: Redis, now_iso: str, now_epoch: float) -> Optional[str]:
         items = await redis.zpopmin(self._queue_pending_key(), 1)
@@ -968,15 +975,15 @@ class RedisTaskStore:
             return None
         task_id = self._decode(items[0][0])
         task_key = self._task_key(task_id)
-        payload = await redis.hgetall(task_key)
+        payload = await awaited(redis.hgetall(task_key))
         if not payload:
             return None
         payload = self._decode_mapping(payload)
         created_score = self._created_score_from_payload(payload)
-        await redis.hset(
+        await awaited(redis.hset(
             task_key,
             mapping={"status": TaskStatus.processing.value, "started_at": now_iso},
-        )
+        ))
         await redis.zadd(self._queue_processing_key(), {task_id: now_epoch})
         await redis.zrem(self._task_status_key_for_value(TaskStatus.pending.value), task_id)
         await redis.zadd(self._task_status_key(TaskStatus.processing), {task_id: created_score})

@@ -1,14 +1,8 @@
-"""
-PDF Router Module
+"""PDF upload endpoint: ``POST /parse_pdf_file``.
 
-This module provides FastAPI endpoints for parsing and converting PDF files to Markdown format.
-It handles file uploads, validation, and processing of PDF content using the Docling library.
-
-The main functionality includes:
-- PDF file upload and validation
-- Conversion of PDF to Markdown format
-- Optional image extraction and content saving
-- Temporary file management and cleanup
+Validates the upload, parses it with the MinerU pipeline
+(`markio.parsers.pdf_parser`), and returns Markdown. Parsed content is written
+to disk only when ``save_parsed_content`` is set.
 """
 
 from time import perf_counter

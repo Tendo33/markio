@@ -1,4 +1,5 @@
 import asyncio
+import importlib
 import sys
 import types
 
@@ -201,13 +202,21 @@ def test_every_accepted_engine_value_is_dispatchable():
         assert normalized == PIPELINE_PDF_ENGINE or normalized in VLM_PDF_ENGINES
 
 
-def test_mineru4_public_api_is_available():
+@pytest.mark.parametrize(
+    ("module_name", "names"),
+    [
+        ("docvortex.document.pdf", ["PDFDocument"]),
+        ("docvortex.export", ["materialize_middle"]),
+        ("mineru.config", ["VlmConfig"]),
+        ("mineru.parser", ["MinerUParser", "ParseResult"]),
+        ("mineru.parser.tier", ["ensure_tier_runtime_dependencies"]),
+    ],
+)
+def test_mineru4_public_api_is_available(module_name: str, names: list[str]) -> None:
     """Guard the MinerU 4 surface markio depends on."""
-    from docvortex.document.pdf import PDFDocument  # noqa: F401
-    from docvortex.export import materialize_middle  # noqa: F401
-    from mineru.config import VlmConfig  # noqa: F401
-    from mineru.parser import MinerUParser, ParseResult  # noqa: F401
-    from mineru.parser.tier import ensure_tier_runtime_dependencies  # noqa: F401
+    module = importlib.import_module(module_name)
+    missing = [name for name in names if not hasattr(module, name)]
+    assert not missing, f"{module_name} no longer exports {missing}"
 
 
 def test_image_to_pdf_produces_pdf(tmp_path):

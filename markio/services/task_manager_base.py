@@ -6,6 +6,8 @@ import logging
 import os
 from collections.abc import Awaitable, Callable
 
+from redis.exceptions import RedisError
+
 from markio.schemas.task_schemas import SubmitTaskRequest, TaskStatus
 
 logger = logging.getLogger(__name__)
@@ -13,6 +15,11 @@ logger = logging.getLogger(__name__)
 ParserFunc = Callable[[str, SubmitTaskRequest], Awaitable[str]]
 CacheGetter = Callable[[str], Awaitable[str | None]]
 CacheSetter = Callable[[str, str], Awaitable[bool]]
+
+
+# The result cache is an optimisation: when Redis is unreachable or slow the
+# task still runs, it just is not cached. Other errors are bugs and propagate.
+CACHE_UNAVAILABLE: tuple[type[Exception], ...] = (RedisError, OSError, TimeoutError)
 
 
 class BaseTaskManager:
@@ -67,10 +74,11 @@ class BaseTaskManager:
             return None
         try:
             result = await self.cache_getter(cache_key)
-            if isinstance(result, str) and result:
-                return result
-        except Exception as exc:  # noqa: BLE001
+        except CACHE_UNAVAILABLE as exc:
             logger.warning(f"Cache get failed for {cache_key}: {exc}")
+            return None
+        if isinstance(result, str) and result:
+            return result
         return None
 
     async def _safe_cache_set(self, cache_key: str | None, value: str) -> None:
@@ -78,7 +86,7 @@ class BaseTaskManager:
             return
         try:
             await self.cache_setter(cache_key, value)
-        except Exception as exc:  # noqa: BLE001
+        except CACHE_UNAVAILABLE as exc:
             logger.warning(f"Cache set failed for {cache_key}: {exc}")
 
     @staticmethod
@@ -94,7 +102,8 @@ class BaseTaskManager:
         if not file_path:
             return
         try:
-            if os.path.exists(file_path):
-                os.unlink(file_path)
-        except Exception as exc:  # noqa: BLE001
+            os.unlink(file_path)
+        except FileNotFoundError:
+            pass
+        except OSError as exc:
             logger.warning(f"Failed to clean up temp file {file_path}: {exc}")

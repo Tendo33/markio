@@ -41,7 +41,7 @@ def test_files():
         "xlsx": "test_xlsx.xlsx",
         "html": "test_html.html",
         "epub": "test_epub.epub",
-        "image": "test_pdf1.pdf",  # Using PDF as image test for now
+        "image": "test_image.png",
     }
 
 

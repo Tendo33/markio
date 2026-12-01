@@ -23,7 +23,7 @@ if task_backend == "redis" and not settings.redis_enabled:
     )
 
 if use_redis_backend:
-    _task_manager = RedisTaskManager(
+    _task_manager: AsyncTaskManager | RedisTaskManager = RedisTaskManager(
         worker_count=getattr(settings, "task_worker_count", 2),
         cache_getter=RedisCache.get if settings.redis_enabled else None,
         cache_setter=_cache_setter if settings.redis_enabled else None,

@@ -1,15 +1,8 @@
-"""
-Image Router Module
+"""Image upload endpoint: ``POST /parse_image_file``.
 
-This module provides FastAPI endpoints for parsing and converting image files to Markdown format.
-It handles file uploads, validation, and processing of image content using OCR and text extraction.
-
-The main functionality includes:
-- Image file upload and validation
-- Text extraction from images using OCR
-- Conversion of extracted text to Markdown format
-- Optional content saving to files
-- Temporary file management and cleanup
+Validates the upload, runs it through the PDF/OCR pipeline
+(`markio.parsers.image_parser`), and returns Markdown. Parsed content is
+written to disk only when ``save_parsed_content`` is set.
 """
 
 from time import perf_counter

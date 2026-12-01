@@ -38,12 +38,11 @@ from fastapi import (
     UploadFile,
 )
 from fastapi.responses import JSONResponse
-from starlette.status import HTTP_400_BAD_REQUEST, HTTP_500_INTERNAL_SERVER_ERROR
 from pydantic.warnings import PydanticDeprecatedSince211
+from starlette.status import HTTP_400_BAD_REQUEST, HTTP_500_INTERNAL_SERVER_ERROR
 
 from markio.auth import require_auth_user
-from markio.middlewares.error_handlers import add_error_handlers
-from markio.middlewares.error_handlers import _error_payload
+from markio.middlewares.error_handlers import _error_payload, add_error_handlers
 from markio.parsers import (
     doc_parser,
     docx_parser,
@@ -57,6 +56,7 @@ from markio.parsers import (
     xlsx_parser,
 )
 from markio.parsers.url_parser import URLFetchError, URLSecurityError
+from markio.routers._request_guards import enforce_upload_size
 from markio.schemas.parser_base import BaseParserConfig
 from markio.schemas.parsers_schemas import (
     DOCXParserConfig,
@@ -68,7 +68,6 @@ from markio.schemas.parsers_schemas import (
     PPTXParserConfig,
     XLSXParserConfig,
 )
-from markio.routers._request_guards import enforce_upload_size
 from markio.settings import settings
 from markio.settings.config_model import (
     PIPELINE_PDF_ENGINE,
@@ -116,8 +115,7 @@ class MarkioMCP:
         self.mcp = FastApiMCP(app)
         self.mcp.mount()
 
-        # File extension to parser mapping
-        # Format: (parser_function, config_class)
+        # File extension -> parser function and its config class.
         self.FILE_PARSERS: Dict[str, tuple] = {
             ".doc": (doc_parser.doc_parse_main, DOCXParserConfig),
             ".docx": (docx_parser.docx_parse_main, DOCXParserConfig),

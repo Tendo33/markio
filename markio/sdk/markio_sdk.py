@@ -5,8 +5,8 @@ This module provides a unified interface for parsing various document formats to
 It supports PDF, DOCX, HTML, EPUB, and image files with automatic format detection.
 """
 
-import os
 import logging
+import os
 from pathlib import Path
 from typing import Any, Dict, Optional
 
@@ -64,9 +64,9 @@ class MarkioSDK:
         """
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(parents=True, exist_ok=True)
-        resolved_base_url = api_base_url or os.getenv("MARKIO_API_BASE_URL", "")
+        resolved_base_url = api_base_url or os.getenv("MARKIO_API_BASE_URL") or ""
         self.api_base_url = resolved_base_url.strip().rstrip("/")
-        self.token = (token or os.getenv("MARKIO_API_TOKEN", "")).strip()
+        self.token = (token or os.getenv("MARKIO_API_TOKEN") or "").strip()
         self.timeout_seconds = timeout_seconds
 
     def _auth_headers(self) -> Dict[str, str]:

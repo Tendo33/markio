@@ -136,7 +136,7 @@ def create_temporary_file(suffix="", delete=False):
                 logger.error(f"Error deleting temporary file: {e}")
 
 
-def calculate_file_size(size_in_bytes: int) -> str:
+def calculate_file_size(size_in_bytes: int | None) -> str:
     """
     Convert bytes to human-readable format (KB, MB, GB, etc.)
 
@@ -146,16 +146,19 @@ def calculate_file_size(size_in_bytes: int) -> str:
     Returns:
         str: Human-readable file size
     """
+    if size_in_bytes is None:
+        return "unknown size"
     if size_in_bytes == 0:
         return "0B"
 
     size_names = ["B", "KB", "MB", "GB", "TB"]
+    size = float(size_in_bytes)
     i = 0
-    while size_in_bytes >= 1024 and i < len(size_names) - 1:
-        size_in_bytes /= 1024.0
+    while size >= 1024 and i < len(size_names) - 1:
+        size /= 1024.0
         i += 1
 
-    return f"{size_in_bytes:.1f}{size_names[i]}"
+    return f"{size:.1f}{size_names[i]}"
 
 
 def func_processing_time(func):

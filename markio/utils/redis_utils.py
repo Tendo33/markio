@@ -12,9 +12,11 @@ Redis工具模块
 5. 模式匹配 - 支持键名模式匹配查询
 """
 
+import inspect
 import json
+from collections.abc import Awaitable
 from contextlib import asynccontextmanager
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, TypeVar, cast
 
 from redis.asyncio import Redis
 from redis.asyncio.connection import ConnectionPool
@@ -23,6 +25,21 @@ from markio.settings import settings
 from markio.utils.logger_config import get_logger
 
 logger = get_logger(__name__)
+
+
+T = TypeVar("T")
+
+
+async def awaited(value: Awaitable[T] | T) -> T:
+    """Await a redis-py command result.
+
+    redis-py types every command as ``Awaitable[X] | X`` because one signature
+    serves both the sync and asyncio clients. On ``redis.asyncio.Redis`` the
+    result is always awaitable; this narrows it back to ``X``.
+    """
+    if inspect.isawaitable(value):
+        return await cast(Awaitable[T], value)
+    return value
 
 
 class RedisManager:
@@ -81,7 +98,7 @@ class RedisManager:
             self._client = Redis(connection_pool=self._pool)
 
             # 测试连接
-            await self._client.ping()
+            await awaited(self._client.ping())
             logger.info(
                 f"Redis connection pool initialized successfully: "
                 f"{settings.redis_host}:{settings.redis_port}/{settings.redis_db}"
@@ -474,7 +491,7 @@ class RedisCache:
 
             try:
                 cursor = 0
-                keys_list = []
+                keys_list: list[str] = []
 
                 while len(keys_list) < limit:
                     cursor, keys = await redis.scan(cursor, match=pattern, count=100)

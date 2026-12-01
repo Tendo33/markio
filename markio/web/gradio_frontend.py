@@ -124,7 +124,7 @@ class MarkioFrontend:
             }
 
             # Send parameters as query parameters instead of form data
-            params = {"save_parsed_content": save_content}
+            params: dict[str, object] = {"save_parsed_content": save_content}
 
             # If it's a PDF file, add parsing method parameter
             file_extension = (

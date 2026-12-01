@@ -246,7 +246,7 @@ async def pdf_parse_main(
         logger.info(f"PDF {file_name} parsed successfully with backend={normalized_backend}")
         return markdown_content
 
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:  # Third-party PDF backends raise anything; report it as a 500.
         logger.exception(f"Error occurred during PDF parsing: {exc}")
         raise HTTPException(status_code=500, detail="PDF parsing failed")
     finally:

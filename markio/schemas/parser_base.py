@@ -2,10 +2,6 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 class BaseParserConfig(BaseModel):
-    # resource_path: str = Field(
-    #     default="",
-    #     description="The path to the file to be parsed or URL.",
-    # )
     save_parsed_content: bool = Field(
         default=False,
         description="If set to true, the parsed content will be saved to a file. Images will be automatically extracted and saved when this is true.",

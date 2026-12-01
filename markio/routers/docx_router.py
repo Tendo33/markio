@@ -1,14 +1,7 @@
-"""
-DOCX Router Module
+"""DOCX upload endpoint: ``POST /parse_docx_file``.
 
-This module provides FastAPI endpoints for parsing and converting DOCX files to Markdown format.
-It handles file uploads, validation, and processing of DOCX content using the Docling library.
-
-The main functionality includes:
-- DOCX file upload and validation
-- Conversion of DOCX to Markdown format
-- Optional image extraction and content saving
-- Temporary file management and cleanup
+Validates the upload, converts it with Docling, and returns Markdown. Parsed
+content is written to disk only when ``save_parsed_content`` is set.
 """
 
 from time import perf_counter

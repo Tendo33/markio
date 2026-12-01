@@ -1,18 +1,8 @@
-"""
-GenBank Router Module
+"""GenBank upload endpoint: ``POST /parse_genbank_file``.
 
-This module provides FastAPI endpoints for parsing and converting GenBank files to Markdown format.
-It handles file uploads, validation, and processing of GenBank biological sequence data.
-
-GenBank is a comprehensive database format used by NCBI that includes both sequence data
-and extensive biological annotations.
-
-The main functionality includes:
-- GenBank file upload and validation
-- Conversion of GenBank records to structured Markdown format
-- Extraction of metadata, features, and sequence data
-- Optional content saving with formatted output
-- Temporary file management and cleanup
+Validates the upload, parses the records with their features and annotations,
+and returns Markdown. Parsed content is written to disk only when
+``save_parsed_content`` is set.
 """
 
 from time import perf_counter

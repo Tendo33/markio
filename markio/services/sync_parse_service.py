@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 from tempfile import gettempdir
 from time import perf_counter
-from typing import Any, Awaitable, Callable, Mapping
+from typing import Any, Awaitable, Callable, Literal, Mapping
 from uuid import uuid4
 
 from fastapi import HTTPException, UploadFile
@@ -17,6 +17,8 @@ from markio.utils.file_utils import (
     resolve_path_within_base,
     sanitize_filename,
 )
+
+SourceType = Literal["file", "url"]
 
 _UPLOAD_CHUNK_SIZE = 1024 * 1024
 ParseErrorHandler = Callable[[Exception], HTTPException]
@@ -80,7 +82,7 @@ def build_parse_response(
     *,
     parsed_content: str,
     parser: str,
-    source_type: str,
+    source_type: SourceType,
     started_at: float,
 ) -> JSONResponse:
     request_id = TraceCtx.get_id() or uuid4().hex
@@ -100,7 +102,7 @@ async def execute_parse_request(
     *,
     parse_fn: Callable[[], Awaitable[str]],
     parser: str,
-    source_type: str,
+    source_type: SourceType,
     source_name: str,
     started_at: float,
     logger,

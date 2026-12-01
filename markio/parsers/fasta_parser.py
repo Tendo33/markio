@@ -32,8 +32,8 @@ logger = get_logger(__name__)
 
 # Try to import BioPython for advanced analysis
 try:
-    from Bio.Seq import Seq  # type: ignore
-    from Bio.SeqUtils import gc_fraction, molecular_weight  # type: ignore
+    from Bio.Seq import Seq
+    from Bio.SeqUtils import gc_fraction, molecular_weight
 
     BIOPYTHON_AVAILABLE = True
     logger.info("BioPython detected - Enhanced FASTA analysis enabled")
@@ -43,7 +43,7 @@ except ImportError:
 
 # Try to import ProteinAnalysis for protein-specific analysis
 try:
-    from Bio.SeqUtils.ProtParam import ProteinAnalysis  # type: ignore
+    from Bio.SeqUtils.ProtParam import ProteinAnalysis
 
     PROTEIN_ANALYSIS_AVAILABLE = True
 except ImportError:
@@ -297,7 +297,7 @@ def _parse_fasta_file(file_path: str) -> List[FASTASequence]:
     """
     sequences = []
     current_header = None
-    current_sequence = []
+    current_sequence: list[str] = []
 
     with open(file_path, "r", encoding="utf-8") as f:
         for line_num, line in enumerate(f, 1):
@@ -361,7 +361,7 @@ def _generate_markdown(
         md += f"**Total Length:** {total_length:,} bp/aa\n\n"
 
         # Type distribution
-        type_counts = {}
+        type_counts: dict[str, int] = {}
         for seq in sequences:
             seq_type = seq.get_sequence_type()
             type_counts[seq_type] = type_counts.get(seq_type, 0) + 1

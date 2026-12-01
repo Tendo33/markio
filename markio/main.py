@@ -25,6 +25,7 @@ from markio.routers.task_router import router as task_router
 from markio.routers.url_router import router as url_router
 from markio.routers.xlsx_router import router as xlsx_router
 from markio.services.runtime import get_task_manager
+from markio.services.task_manager_base import CACHE_UNAVAILABLE
 from markio.settings import settings
 from markio.utils.logger_config import get_logger, setup_logger
 from markio.utils.model_manager import get_model_manager
@@ -72,7 +73,7 @@ async def lifespan(app: FastAPI):
     if settings.redis_enabled:
         try:
             await redis_manager.initialize()
-        except Exception as exc:  # noqa: BLE001
+        except CACHE_UNAVAILABLE as exc:
             logger.warning(f"Redis initialization failed: {exc}")
     await task_manager.start()
 

@@ -247,7 +247,6 @@ class TestAllParsers:
 
     def test_image_parser(self, client, test_files_dir, test_files, api_endpoints):
         """Test image file parsing"""
-        # Using PDF as image test for now
         image_file = test_files_dir / test_files["image"]
         assert image_file.exists(), f"Test image file not found: {image_file}"
 

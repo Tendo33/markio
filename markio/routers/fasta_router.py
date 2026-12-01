@@ -1,17 +1,8 @@
-"""
-FASTA Router Module
+"""FASTA upload endpoint: ``POST /parse_fasta_file``.
 
-This module provides FastAPI endpoints for parsing and converting FASTA files to Markdown format.
-It handles file uploads, validation, and processing of FASTA biological sequence data.
-
-FASTA format is widely used in bioinformatics for representing nucleotide or peptide sequences.
-
-The main functionality includes:
-- FASTA file upload and validation
-- Conversion of FASTA sequences to structured Markdown format
-- Sequence statistics calculation (length, GC content, type)
-- Optional content saving with formatted output
-- Temporary file management and cleanup
+Validates the upload, parses the sequences and reports length, GC content and
+type, and returns Markdown. Parsed content is written to disk only when
+``save_parsed_content`` is set.
 """
 
 from time import perf_counter
