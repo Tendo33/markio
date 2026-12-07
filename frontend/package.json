@@ -25,7 +25,7 @@
     "@vitejs/plugin-vue": "^6.0.10",
     "axios": "^1.20.0",
     "dayjs": "^1.11.23",
-    "dompurify": "^3.4.17",
+    "dompurify": "^3.5.0",
     "lucide-vue-next": "^0.546.0",
     "marked": "^18.1.2",
     "pinia": "^3.0.4",
