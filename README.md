@@ -62,7 +62,7 @@ The Vue 3 console handles drag-and-drop document submission, format-aware PDF op
 
 ## Quick Start
 
-Requires Python `3.11+` (with [`uv`](https://docs.astral.sh/uv/) recommended) and Node.js `18+` + `pnpm` for building the Vue console. Docker, LibreOffice (for legacy `.doc` / `.ppt`), and Redis (for `TASK_QUEUE_BACKEND=redis`) are optional.
+Requires Python `3.11.5+` (with [`uv`](https://docs.astral.sh/uv/) recommended) and Node.js `18+` + `pnpm` for building the Vue console. Docker, LibreOffice (for legacy `.doc` / `.ppt`), and Redis (for `TASK_QUEUE_BACKEND=redis`) are optional.
 
 ### 1. Local Backend
 

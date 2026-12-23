@@ -61,9 +61,9 @@ def build_vlm_config(backend: str, server_url: str | None = None, api_key: str |
     """
     if backend == PIPELINE_PDF_ENGINE:
         return None
-    from mineru.config import config as mineru_config
+    from mineru.config import get_config
 
-    base = mineru_config.model.vlm
+    base = get_config().model.vlm
     if backend.endswith("-http-client"):
         if not server_url:
             raise ValueError(f"VLM server_url is required for {backend}")

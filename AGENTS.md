@@ -7,7 +7,7 @@ API-first 文档解析平台：把各类文档与网页内容转成 Markdown，�
 - 每个 `/v1/*` 路由都要 JWT 认证，异步任务按 owner 隔离。
 - Redis 是可选组件，默认本地用内存任务后端，不要让 Redis 变成本地开发的硬依赖。
 - 控制台由 `markio/webapp` 提供，挂在 `/console`，需要先构建前端。
-- Python `>=3.11`，前端包管理固定 pnpm（`frontend/pnpm-lock.yaml`）。
+- Python `>=3.11.5`，前端包管理固定 pnpm（`frontend/pnpm-lock.yaml`）。
 
 ## 结构
 

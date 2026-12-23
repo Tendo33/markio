@@ -62,7 +62,7 @@ Vue 3 控制台用于拖拽上传文档、按格式配置 PDF 解析选项，并
 
 ## 快速开始
 
-需要 Python `3.11+`（推荐使用 [`uv`](https://docs.astral.sh/uv/)）以及 Node.js `18+` 与 `pnpm`（用于构建前端控制台）。Docker、LibreOffice（用于 `.doc` / `.ppt`）与 Redis（用于 `TASK_QUEUE_BACKEND=redis`）为可选依赖。
+需要 Python `3.11.5+`（推荐使用 [`uv`](https://docs.astral.sh/uv/)）以及 Node.js `18+` 与 `pnpm`（用于构建前端控制台）。Docker、LibreOffice（用于 `.doc` / `.ppt`）与 Redis（用于 `TASK_QUEUE_BACKEND=redis`）为可选依赖。
 
 ### 1. 本地启动后端
 

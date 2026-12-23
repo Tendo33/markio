@@ -7,7 +7,7 @@ name = "markio"
 dynamic = ["version"]
 description = "Markio Document Parser CLI and API"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.11.5,<3.15"
 license = {text = "MIT"}
 authors = [
     {name = "SimonSun"}
@@ -30,7 +30,7 @@ dependencies = [
     "fastapi>=0.115.13",
     "fastapi-mcp>=0.3.4",
     "gradio>=6.16.0",
-    "mineru[all]>=4.0.12",
+    "mineru[all]>=4.4.6",
     "pypandoc>=1.15",
     "python-multipart>=0.0.20",
     "python-dotenv>=1.2.2",
@@ -57,6 +57,19 @@ packages = ["markio"]
 [tool.hatch.version]
 path = "markio/__init__.py"
 
+
+[tool.uv]
+# fastapi-mcp 0.4 breaks at startup with mcp 2.x. vLLM asks for mcp>=2 but only
+# imports it in its optional tool server, which markio does not use.
+override-dependencies = ["mcp<2"]
+constraint-dependencies = ["vllm>=0.30"]
+# Resolve each platform on its own: MinerU needs torch>=2.14 on Apple silicon,
+# while lmdeploy (Windows) caps it at 2.12.
+environments = [
+    "sys_platform == 'linux'",
+    "sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "sys_platform == 'win32' and platform_machine == 'AMD64'",
+]
 
 [[tool.uv.index]]
 url = "https://pypi.tuna.tsinghua.edu.cn/simple"

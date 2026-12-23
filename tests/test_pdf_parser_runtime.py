@@ -207,7 +207,7 @@ def test_every_accepted_engine_value_is_dispatchable():
     [
         ("docvortex.document.pdf", ["PDFDocument"]),
         ("docvortex.export", ["materialize_middle"]),
-        ("mineru.config", ["VlmConfig"]),
+        ("mineru.config", ["VlmConfig", "get_config"]),
         ("mineru.parser", ["MinerUParser", "ParseResult"]),
         ("mineru.parser.tier", ["ensure_tier_runtime_dependencies"]),
     ],
@@ -230,10 +230,11 @@ def test_image_to_pdf_produces_pdf(tmp_path):
 
 
 def test_build_vlm_config_keeps_global_settings_for_local_engine(monkeypatch):
-    from mineru.config import config as mineru_config
+    from mineru.config import get_config
 
     from markio.parsers.pdf_parser import build_vlm_config
 
+    mineru_config = get_config()
     base = mineru_config.model.vlm.model_copy(update={"engine": "llama-cpp", "server_url": "http://x:1"})
     monkeypatch.setattr(mineru_config.model, "vlm", base)
     cfg = build_vlm_config("hybrid-engine")

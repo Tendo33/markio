@@ -1,7 +1,7 @@
 # =================================================================================================
 # Runtime base is the CUDA runtime image. The devel image is only the builder:
 # the final stage does not need nvcc or the CUDA headers.
-# MinerU 4 + vLLM 0.28 resolve to torch 2.13 (CUDA 13 wheels) on Linux.
+# MinerU 4 + vLLM 0.30 resolve to torch 2.13 (CUDA 13 wheels) on Linux.
 # Host requirement: NVIDIA driver >= 580.
 # =================================================================================================
 ARG CUDA_RUNTIME=nvidia/cuda:13.0.2-cudnn-runtime-ubuntu24.04
