@@ -1,5 +1,4 @@
 import importlib
-import re
 from pathlib import Path
 
 import yaml
@@ -36,13 +35,11 @@ def test_dockerfile_builds_console_assets_in_image():
     dockerfile_path = Path(__file__).resolve().parents[1] / "Dockerfile"
     dockerfile = dockerfile_path.read_text(encoding="utf-8")
 
-    assert re.search(
-        r"^FROM (--platform=\S+ )?node:22-bookworm-slim AS frontend-builder$",
-        dockerfile,
-        re.MULTILINE,
-    )
-    assert "corepack prepare pnpm@10.29.2 --activate" in dockerfile
-    assert "pnpm install --frozen-lockfile" in dockerfile
+    assert "FROM node:22-bookworm-slim AS frontend-builder" in dockerfile
+    assert (
+        "RUN corepack enable && corepack prepare pnpm@10.29.2 --activate "
+        "&& pnpm install --frozen-lockfile"
+    ) in dockerfile
     assert "RUN pnpm run build" in dockerfile
     assert "COPY --from=frontend-builder /markio/webapp /workspace/markio/webapp" in dockerfile
 
