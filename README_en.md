@@ -7,7 +7,7 @@
 <h3>基于 FastAPI、Docling 与 MinerU 4 的 API 优先文档解析平台——将 PDF、办公文档、网页与生物数据转为结构化 Markdown。</h3>
 
 <p>
-  <a href="markio/__init__.py"><img src="https://img.shields.io/badge/version-v0.2.0--alpha-10B981?style=flat&labelColor=0D1117" alt="Version v0.2.0-alpha" /></a>
+  <a href="markio/__init__.py"><img src="https://img.shields.io/badge/version-v0.3.0--alpha-10B981?style=flat&labelColor=0D1117" alt="Version v0.3.0-alpha" /></a>
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/python-3.11%2B-1F2937?style=flat&labelColor=0D1117&logo=python&logoColor=E5E7EB" alt="Python 3.11+" /></a>
   <a href="https://fastapi.tiangolo.com/"><img src="https://img.shields.io/badge/stack-FastAPI%20%C2%B7%20Vue%203-1F2937?style=flat&labelColor=0D1117&logo=fastapi&logoColor=E5E7EB" alt="FastAPI and Vue 3" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1F2937?style=flat&labelColor=0D1117" alt="MIT License" /></a>
@@ -30,7 +30,7 @@
 </div>
 
 > [!NOTE]
-> **Alpha 状态（`v0.2.0`）：** Markio 当前适用于内部环境、staging 验证与接口集成开发，尚不定位为完全加固的 GA 平台。主 Web 界面为托管在 `/console` 的 Vue 3 控制台（另提供可选 Gradio 预览），任务队列默认使用内存后端，Redis 为可选组件。
+> **Alpha 状态（`v0.3.0`）：** Markio 当前适用于内部环境、staging 验证与接口集成开发，尚不定位为完全加固的 GA 平台。主 Web 界面为托管在 `/console` 的 Vue 3 控制台（另提供可选 Gradio 预览），任务队列默认使用内存后端，Redis 为可选组件。
 
 ## 核心亮点
 
@@ -262,7 +262,7 @@ URL 安全相关环境变量（`markio/parsers/url_parser.py`）：`URL_FETCH_MO
 
 **已知边界**
 
-- 项目当前为 `alpha`（`v0.2.0`），尚未达到 GA 标准。
+- 项目当前为 `alpha`（`v0.3.0`），尚未达到 GA 标准。
 - 控制台鉴权目前仍采用前端 token 模式。
 - FASTA 与 GenBank 尚无专属 CLI 子命令或 `MarkioSDK` 封装，请直接调用 `/v1/parse_fasta_file`、`/v1/parse_genbank_file` 或对应 parser 模块。
 - `/console` 的 fallback 页面是刻意保留的降级提示，用于指出 `markio/webapp` 缺少前端构建产物。

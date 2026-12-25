@@ -7,7 +7,7 @@
 <h3>API-first document parsing built with FastAPI, Docling, and MinerU 4 — turning PDFs, office suites, web pages, and bio files into structured Markdown.</h3>
 
 <p>
-  <a href="markio/__init__.py"><img src="https://img.shields.io/badge/version-v0.2.0--alpha-10B981?style=flat&labelColor=0D1117" alt="Version v0.2.0-alpha" /></a>
+  <a href="markio/__init__.py"><img src="https://img.shields.io/badge/version-v0.3.0--alpha-10B981?style=flat&labelColor=0D1117" alt="Version v0.3.0-alpha" /></a>
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/python-3.11%2B-1F2937?style=flat&labelColor=0D1117&logo=python&logoColor=E5E7EB" alt="Python 3.11+" /></a>
   <a href="https://fastapi.tiangolo.com/"><img src="https://img.shields.io/badge/stack-FastAPI%20%C2%B7%20Vue%203-1F2937?style=flat&labelColor=0D1117&logo=fastapi&logoColor=E5E7EB" alt="FastAPI and Vue 3" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1F2937?style=flat&labelColor=0D1117" alt="MIT License" /></a>
@@ -30,7 +30,7 @@
 </div>
 
 > [!NOTE]
-> **Alpha status (`v0.2.0`):** Markio is suited for internal environments, staged rollouts, and API integration work, and is not positioned as a hardened GA platform yet. Its primary web UI is the Vue 3 console mounted at `/console` (with an optional Gradio preview workflow), backed by an in-memory task queue by default and optional Redis persistence.
+> **Alpha status (`v0.3.0`):** Markio is suited for internal environments, staged rollouts, and API integration work, and is not positioned as a hardened GA platform yet. Its primary web UI is the Vue 3 console mounted at `/console` (with an optional Gradio preview workflow), backed by an in-memory task queue by default and optional Redis persistence.
 
 ## Highlights
 
@@ -262,7 +262,7 @@ URL safety controls (`markio/parsers/url_parser.py`): `URL_FETCH_MODE` (`direct`
 
 **Known Boundaries**
 
-- Currently in `alpha` (`v0.2.0`), not GA.
+- Currently in `alpha` (`v0.3.0`), not GA.
 - Console authentication remains frontend token-based for now.
 - FASTA and GenBank parsers do not yet have dedicated CLI subcommands or `MarkioSDK` wrappers; call `/v1/parse_fasta_file`, `/v1/parse_genbank_file`, or the parser modules directly.
 - The fallback page at `/console` is intentional and signals missing frontend build output in `markio/webapp`.
